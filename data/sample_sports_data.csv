@@ -1,0 +1,5 @@
+entity_type,entity_name,metric,metric_value,unit,event_date
+team,Team A,wins,42,games,2025-04-15
+team,Team A,losses,18,games,2025-04-15
+team,Team B,wins,38,games,2025-04-15
+team,Team B,losses,22,games,2025-04-15

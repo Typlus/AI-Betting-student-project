@@ -82,6 +82,20 @@ class DatabaseManager:
                     status TEXT,
                     summary TEXT
                 );
+
+
+
+            CREATE TABLE IF NOT EXISTS evaluations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                evaluation_name TEXT,
+                entity_name TEXT NOT NULL,
+                metric TEXT NOT NULL,
+                predicted_value REAL NOT NULL,
+                actual_value REAL NOT NULL,
+                absolute_error REAL NOT NULL,
+                evaluation_date TEXT NOT NULL
+            );
+
             """)
 
     def add_source(self, source_name, source_url):
@@ -204,6 +218,54 @@ class DatabaseManager:
             cursor = connection.execute("""
                 SELECT * FROM datasets
                 ORDER BY last_updated DESC
+            """)
+
+            return [dict(row) for row in cursor.fetchall()]
+
+    def add_evaluation(
+        self,
+        evaluation_name,
+        entity_name,
+        metric,
+        predicted_value,
+        actual_value,
+        absolute_error
+    ):
+        """Save an individual prediction evaluation."""
+
+        with self.connect() as connection:
+            cursor = connection.execute("""
+                INSERT INTO evaluations (
+                    evaluation_name,
+                    entity_name,
+                    metric,
+                    predicted_value,
+                    actual_value,
+                    absolute_error,
+                    evaluation_date
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (
+                evaluation_name,
+                entity_name,
+                metric,
+                predicted_value,
+                actual_value,
+                absolute_error,
+                datetime.now(timezone.utc).isoformat()
+            ))
+
+            return cursor.lastrowid
+
+
+    def get_evaluations(self):
+        """Retrieve saved prediction evaluations."""
+
+        with self.connect() as connection:
+            cursor = connection.execute("""
+                SELECT *
+                FROM evaluations
+                ORDER BY evaluation_date DESC
             """)
 
             return [dict(row) for row in cursor.fetchall()]
